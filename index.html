@@ -228,6 +228,10 @@ img{-webkit-user-drag:none;user-select:none}
 #bAff{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;max-width:100%;padding:0 14px;border-radius:8px;border:1px solid rgba(255,243,220,.4);color:#fff3dc;font-size:14px;font-weight:700;text-decoration:none;text-align:left;line-height:1.25}
 #bAff .pr{flex:none;font-size:13px;font-weight:700;border:1.5px solid #fff3dc;border-radius:3px;padding:0 5px;line-height:1.45}
 #affNote{font-size:11px;color:#c9b597}
+.row #bPost.xsq{position:relative;flex:none;width:56px;padding:0;display:flex;align-items:center;justify-content:center;background:#000}
+#bPost svg{width:24px;height:24px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (max-height:720px){#vEnd{gap:4px}.endBtns{gap:4px}.endBtns .row button{min-height:38px}#bAff{min-height:34px}}
 
 /* トーク（架空のアプリ「こいぶみ」） */
 #chat{position:fixed;inset:0;z-index:47;background:#1d140e;display:flex;justify-content:center}
@@ -331,10 +335,10 @@ img{-webkit-user-drag:none;user-select:none}
 <main id="vEnd" class="view" hidden>
   <div id="cardBox"><canvas id="card" width="1080" height="1350"></canvas></div>
   <div class="endBtns">
-    <div class="row"><button id="bSave"></button><button id="bPost"></button></div>
-    <div class="row"><button id="bAgain"></button><button id="bBook2"></button></div>
+    <div class="row"><button id="bBook2"></button></div>
+    <div class="row"><button id="bAgain"></button><button id="bPost" class="xsq"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.3L5.3 21H2.2l7.2-8.3L1.8 3h6.4l4.4 5.8zm-1.1 16.2h1.7L7.3 4.7H5.5z" fill="#fff"/></svg><span class="sr"></span></button></div>
+    <div id="affBox" hidden><a id="bAff" target="_blank" rel="sponsored noopener"><span class="pr">PR</span><span id="affTxt"></span></a><small id="affNote"></small></div>
   </div>
-  <div id="affBox" hidden><a id="bAff" target="_blank" rel="sponsored noopener"><span class="pr">PR</span><span id="affTxt"></span></a><small id="affNote"></small></div>
 </main>
 
 <div id="memo" hidden><div id="memoCard"><p id="memoTxt"></p><div class="btns"><button id="bC0"></button><button id="bC1"></button></div></div></div>
@@ -378,7 +382,7 @@ img{-webkit-user-drag:none;user-select:none}
 <script src="chats.js?v=1"></script>
 <script src="sim.js?v=3"></script>
 <script src="plans.js?v=2"></script>
-<script src="game.js?v=5"></script>
+<script src="game.js?v=7"></script>
 <script src="support.js?v=6" data-ja="プロテイン" data-en="a protein shake"></script>
 </body>
 </html>

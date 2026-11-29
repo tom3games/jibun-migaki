@@ -206,9 +206,6 @@ await t('Xでポスト: 本文に恋人と称号・URL', async () => {
   await p.click('#bPost'); const u = await p.evaluate(() => window.__opened[0])
   expect(/x\.com\/intent\/post/.test(u) && /jibun-migaki/.test(decodeURIComponent(u)) && /%E7%A7%B0%E5%8F%B7/.test(u), u)
 })
-await t('画像を保存: png が落ちてくる', async () => {
-  const [dl] = await Promise.all([p.waitForEvent('download'), p.click('#bSave')]); expect(/\.png$/.test(dl.suggestedFilename()), dl.suggestedFilename())
-})
 await t('支援リンク（プロテイン）が結果画面にある', async () => { const s = await p.textContent('#tmSupport'); expect(/プロテイン/.test(s), s) })
 await t('音: 行動ごとに録音を鳴らす呼び出しがある・実際は無音', async () => {
   const r = await p.evaluate(() => ({ c: window.__sfxCalls, ok: window.__muteOk() }))
