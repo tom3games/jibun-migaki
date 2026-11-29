@@ -64,6 +64,9 @@ img{-webkit-user-drag:none;user-select:none}
 #vTitle{display:flex;flex-direction:column;padding-bottom:calc(18px + env(safe-area-inset-bottom) + var(--inapp-bot,0px))}
 #vTitle .wrap{flex:1;min-height:0;height:auto;width:100%;padding-bottom:0}
 #vTitle #tmStartAd{margin-top:24px!important}
+/* 実機の背の低い画面 */
+@media (max-height:580px){.tMirror{display:none}.tNote{margin:0 0 4px}}
+@media (max-height:600px){#vTitle .wrap{padding-top:calc(30px + env(safe-area-inset-top))}.tMirror{width:min(46vw,190px,11svh)}.tNote{margin:-2svh 0 4px;padding:8px 14px 6px}.tNote p{font-size:13px}.tLinks button{min-height:32px}#vTitle #tmStartAd{margin-top:20px!important}}
 @media (max-height:720px){
 #vTitle .wrap{padding-top:calc(48px + env(safe-area-inset-top))}
 .tMirror{width:min(62vw,250px,15svh)}
