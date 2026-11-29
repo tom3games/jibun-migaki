@@ -434,7 +434,7 @@
     const u = U(); document.documentElement.lang = lang
     document.title = lang === 'ja' ? '自分磨き30日（恋人は磨いた分だけ）' : '30-Day Glow-Up'
     $('#tTitle').innerHTML = lang === 'ja' ? '自分磨き<b>30</b>日' : '<b>30</b>-Day<br>Glow-Up'
-    $('#tSub').textContent = u.sub; $('#bStart').textContent = u.start; $('#bHow').textContent = u.how; $('#bBook').textContent = u.zukan
+    $('#tSub').textContent = u.sub; $('#bStart').textContent = u.start; $('#bHow').setAttribute('aria-label', u.how); $('#bBook').textContent = u.zukan
     $('#bLang').textContent = lang === 'ja' ? 'EN' : 'JA'
     $('#bPost').setAttribute('aria-label', u.post); $('#bPost .sr').textContent = u.post; $('#bAgain').textContent = u.again; $('#bBook2').textContent = u.zukan
     $('#loadTxt').textContent = u.load

@@ -58,6 +58,22 @@ img{-webkit-user-drag:none;user-select:none}
 #bStart:active{transform:translateY(3px);box-shadow:0 2px 0 #7d1d12}
 .tLinks{display:flex;gap:18px}
 .tLinks button{min-height:42px;padding:0 10px;color:#fff3dc;font-family:var(--hand);font-size:16px;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.tGo{display:flex;align-items:center;gap:10px;width:min(90vw,360px)}
+.tGo #bStart{flex:1;min-width:0;width:auto}
+.qBtn{flex:none;width:52px;height:52px;border-radius:50%;background:rgba(42,29,20,.65);color:#fff3dc;font-family:var(--pop);font-size:26px;line-height:1;box-shadow:0 3px 8px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center}
+#vTitle{display:flex;flex-direction:column;padding-bottom:calc(18px + env(safe-area-inset-bottom) + var(--inapp-bot,0px))}
+#vTitle .wrap{flex:1;min-height:0;height:auto;width:100%;padding-bottom:0}
+#vTitle #tmStartAd{margin-top:24px!important}
+@media (max-height:720px){
+#vTitle .wrap{padding-top:calc(48px + env(safe-area-inset-top))}
+.tMirror{width:min(62vw,250px,15svh)}
+.tNote{margin:-3svh 0 6px;padding:10px 16px 8px}
+.tNote h1{font-size:clamp(22px,7vw,30px);white-space:nowrap}
+.tNote p{font-size:14px;margin-top:2px}
+#bStart{min-height:50px}
+.qBtn{width:46px;height:46px}
+.tLinks button{min-height:36px}
+}
 
 /* 遊び: 部屋 */
 #vPlay .wrap{display:flex;flex-direction:column;padding:calc(6px + env(safe-area-inset-top)) 8px calc(6px + calc(env(safe-area-inset-bottom) + var(--inapp-bot,0px)))}
@@ -295,7 +311,7 @@ img{-webkit-user-drag:none;user-select:none}
       <div class="tMirror"><img class="mfr" src="img/o_mirror.webp?v=1" alt=""><div class="glass"><img id="tMe" src="img/me0.webp?v=1" alt=""></div></div>
       <div class="tNote"><h1 id="tTitle"></h1><p id="tSub"></p></div>
     </div>
-    <div class="tBottom"><button id="bStart"></button><div class="tLinks"><button id="bHow"></button><button id="bBook"></button></div></div>
+    <div class="tBottom"><div class="tGo"><button id="bStart"></button><button id="bHow" class="qBtn" aria-label="遊び方">?</button></div><div class="tLinks"><button id="bBook"></button></div></div>
   </div>
 </main>
 
@@ -382,7 +398,7 @@ img{-webkit-user-drag:none;user-select:none}
 <script src="chats.js?v=1"></script>
 <script src="sim.js?v=3"></script>
 <script src="plans.js?v=2"></script>
-<script src="game.js?v=7"></script>
+<script src="game.js?v=8"></script>
 <script src="support.js?v=6" data-ja="プロテイン" data-en="a protein shake"></script>
 </body>
 </html>
