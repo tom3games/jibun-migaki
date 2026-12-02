@@ -17,6 +17,7 @@ async function t(name, fn) {
   catch (e) { fail++; results.push(`FAIL ${name}  ${e.message.split('\n')[0]}`) }
 }
 const expect = (c, msg) => { if (!c) throw new Error(msg) }
+let QS = ''
 async function open(browser, opts = {}, keep) {
   const ctx = await browser.newContext({ locale: 'ja-JP', viewport: { width: 390, height: 844 }, ...opts })
   await muteContext(ctx)
@@ -25,7 +26,7 @@ async function open(browser, opts = {}, keep) {
   p.on('pageerror', e => p.errs.push('pageerror ' + e.message))
   p.on('console', m => { if (m.type() === 'error') p.errs.push('console ' + m.text()) })
   p.on('requestfailed', r => { if (!/fonts\.(googleapis|gstatic)/.test(r.url())) p.errs.push('reqfail ' + r.url()) })
-  await p.goto(URL0); await p.waitForFunction(() => window.__jmReady, null, { timeout: 15000 })
+  await p.goto(URL0 + QS); await p.waitForFunction(() => window.__jmReady, null, { timeout: 15000 })
   return p
 }
 const overflow = p => p.evaluate(() => {
@@ -457,7 +458,7 @@ await t('ドア: 判定は開け方で変わらない（同じ種・同じ遊び
 // ---- 英語
 const e = await open(browser)
 await t('英語に切り替えると日本語が消える（タイトル・部屋）', async () => {
-  await e.click('#bLang'); await e.evaluate(() => { jm.setSeed(3); jm.fast(0.02) }); await e.click('#bStart')
+  await e.click('#bLang'); await e.click('#langMenu [data-l="en"]'); await e.evaluate(() => { jm.setSeed(3); jm.fast(0.02) }); await e.click('#bStart')
   const t1 = await e.evaluate(() => document.querySelector('#vPlay').innerText)
   expect(!/[ぁ-んァ-ヶ一-龠]/.test(t1), t1.slice(0, 80))
   await e.screenshot({ path: ROOT + '/shots/v-en-play.png' })
@@ -484,6 +485,62 @@ await t('英語: PR ボタンとトークも英語', async () => {
   await e.click('#chBack'); await e.click('#bookClose')
 })
 await e.close()
+// ---- 韓国語（2026-12-02）
+QS = '?lang=ko'
+{
+const e = await open(browser, { locale: 'ko-KR' })
+await t('韓国語: ?lang=ko で日本語が消える（タイトル・部屋・ハングル）', async () => {
+  await e.evaluate(() => { jm.setSeed(3); jm.fast(0.02) }); await e.click('#bStart')
+  const t1 = await e.evaluate(() => document.querySelector('#vPlay').innerText)
+  expect(!/[ぁ-んァ-ヶ一-龠]/.test(t1) && /[가-힣]/.test(t1) && await e.evaluate(() => document.documentElement.lang) === 'ko', t1.slice(0, 80))
+  await e.screenshot({ path: ROOT + '/shots/v-ko-play.png' })
+})
+await t('韓国語で最後まで遊べて招待状も韓国語', async () => {
+  await e.evaluate(() => jm.fast(0.02))
+  for (let i = 0; i < 40; i++) { const st = await e.evaluate(() => jm.state()); if (st.done) break; if (st.choice) await tapXY(e, 'c1'); else await tapXY(e, st.hp < 30 ? 'sleep' : ['gym', 'study', 'job'][i % 3]); await e.waitForFunction(() => !jm.busy()) }
+  await doorReady(e); const xy = await e.evaluate(() => jm.doorXY()); await e.mouse.click(xy.knob.x, xy.knob.y); await e.waitForFunction(() => !jm.door().anim)
+  const ajar = await e.evaluate(() => ({ t: document.querySelector('#rvText').textContent, s: document.querySelector('#peekSay').textContent, k: document.querySelector('#knockFx').textContent, al: document.querySelector('#door').getAttribute('aria-label') }))
+  expect(ajar.t === '문을 연다' && ajar.k === '똑똑' && ajar.al === '문을 연다' && ajar.s && !/[ぁ-んァ-ヶ一-龠]/.test(ajar.s), JSON.stringify(ajar))
+  await e.screenshot({ path: ROOT + '/shots/v-ko-ajar.png' })
+  await e.mouse.click(xy.knob.x, xy.knob.y)
+  await e.waitForSelector('#bNext:not([hidden])'); const rv = await e.evaluate(() => document.querySelector('#vReveal').innerText)
+  expect(!/[ぁ-んァ-ヶ一-龠]/.test(rv), rv)
+  await e.click('#bNext'); await e.waitForFunction(() => window.__jmCardDone); await e.screenshot({ path: ROOT + '/shots/v-ko-end.png' })
+  expect(e.errs.length === 0, e.errs.join('|'))
+})
+await t('韓国語: PR ボタンとトークも韓国語', async () => {
+  const pr = await e.evaluate(() => document.querySelector('#affBox').innerText)
+  const who = await e.evaluate(() => jm.state().who)
+  await e.click('#bBook2'); const xy = await e.evaluate(i => jm.cellXY(i), who); await e.mouse.click(xy.x, xy.y); await e.waitForFunction(() => window.__chatDone)
+  const ch = await e.evaluate(() => document.querySelector('#chat').innerText); await e.screenshot({ path: ROOT + '/shots/v-ko-chat.png' })
+  expect(/PR/.test(pr) && /점쳐/.test(pr) && /17세/.test(pr) && !/[ぁ-んァ-ヶ一-龠]/.test(pr + ch) && /읽음/.test(ch), pr + ' || ' + ch.slice(0, 120))
+  await e.click('#chBack'); await e.click('#bookClose')
+})
+await e.close()
+}
+QS = ''
+await t('韓国語: 言語ボタンで3つから選べる・外を押すと閉じる・ko-KR の端末は韓国語・en は英語', async () => {
+  QS = '?lang=ko'; const q = await open(browser, { locale: 'ja-JP' }); QS = ''
+  const l0 = await q.evaluate(() => [document.documentElement.lang, document.querySelector('#bLang').textContent, document.querySelector('#bStart').textContent])
+  const seq = []
+  for (const l of ['ja', 'en', 'ko']) { await q.click('#bLang'); const o = await q.evaluate(() => !document.querySelector('#langMenu').hidden); await q.click(`#langMenu [data-l="${l}"]`); seq.push(await q.evaluate(() => document.documentElement.lang) + (o ? '' : '-menu-not-open')) }
+  await q.click('#bLang'); await q.click('#bStart'); const c = await q.evaluate(() => [document.querySelector('#langMenu').hidden, !document.querySelector('#vPlay').hidden && document.querySelector('#vPlay').offsetParent !== null])
+  await q.close()
+  const a = await open(browser, { locale: 'ko-KR' }), b = await open(browser, { locale: 'en-US' })
+  const r = [await a.evaluate(() => document.documentElement.lang), await b.evaluate(() => document.documentElement.lang)]; await a.close(); await b.close()
+  expect(l0[0] === 'ko' && l0[1] === '한국' && l0[2] === '30일 시작하기' && seq.join() === 'ja,en,ko' && c[0] && !c[1] && r.join() === 'ko,en', JSON.stringify([l0, seq, c, r]))
+})
+await t('韓国語: 辞書に抜けが無い（日本語の文が全部訳してある）', async () => {
+  const r = await (await open(browser)).evaluate(() => {
+    const miss = new Set(), jp = /[ぁ-んァ-ヶ一-龠]/
+    const walk = (o, d = 0) => { if (d > 12 || o == null) return; if (typeof o === 'object' && !Array.isArray(o) && typeof o.ja === 'string' && typeof o.en === 'string') { if (jp.test(o.ja) && !JMKO[o.ja]) miss.add(o.ja); return } if (Array.isArray(o) || typeof o === 'object') for (const k in o) { if (k === 'UI') continue; walk(o[k], d + 1) } }
+    walk(D); for (const a in D.LINES) D.LINES[a].ja.forEach(x => { if (!JMKO[x]) miss.add(x) })
+    for (const id in CHATS) for (const m of CHATS[id]) if ((m[1] === 't' || m[1] === 's') && jp.test(m[2]) && !JMKO[m[2]]) miss.add(m[2])
+    return [...miss].slice(0, 5)
+  })
+  expect(r.length === 0, r.join(' / '))
+})
+
 
 // ---- 3サイズ × 全画面で一画面に収まる
 for (const [w, h, name] of [[360, 640, 'small'], [390, 844, 'phone'], [430, 932, 'max']]) {

@@ -3,8 +3,14 @@
   window.__jsUp = true
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)]
   const store = { get(k) { try { return localStorage.getItem(k) } catch (e) { return null } }, set(k, v) { try { localStorage.setItem(k, v) } catch (e) {} } }
-  let lang = store.get('jm_lang') || ((navigator.language || 'ja').startsWith('ja') ? 'ja' : 'en')
-  const U = () => D.UI[lang], tx = o => (o ? (o[lang] ?? o.ja) : '')
+  // 言語: ?lang=ko|en|ja → 保存値 → 端末の言語（ja→ja、ko→ko、他は en）
+  const LANGS = ['ja', 'en', 'ko'], LANG_LABEL = { ja: 'JA', en: 'EN', ko: '한국' }
+  const qLang = (new URLSearchParams(location.search).get('lang') || '').slice(0, 2)
+  let lang = LANGS.includes(qLang) ? qLang : LANGS.includes(store.get('jm_lang')) ? store.get('jm_lang') : (n => n.startsWith('ja') ? 'ja' : n.startsWith('ko') ? 'ko' : 'en')(navigator.language || 'ja')
+  // 韓国語は ko.js の辞書（日本語の文がキー）。無い文は英語
+  const U = () => D.UI[lang], tx = o => (o ? (lang === 'ko' ? (JMKO[o.ja] ?? o.en ?? o.ja) : (o[lang] ?? o.ja)) : '')
+  const t3 = (ja, en, ko) => lang === 'ja' ? ja : lang === 'ko' ? ko : en
+  const bt = (ja, en) => lang === 'ja' ? ja : lang === 'ko' ? (JMKO[ja] ?? en) : en
   const touch = matchMedia('(pointer:coarse)').matches
   const V = 'v=2'
   let FAST = 1   // 検証で待ち時間を縮める倍率
@@ -75,7 +81,7 @@
   function calPage(fly) {
     const u = U(), left = D.DAYS - S.day + 1, dl = Sim.deal(D, S)
     const el = document.createElement('div'); el.className = 'cpage' + (left === 1 ? ' last' : '')
-    el.innerHTML = `<small>${lang === 'ja' ? 'あと' : 'days left'}</small><strong>${left}</strong><em>${dl ? tx(dl) : ''}</em>`
+    el.innerHTML = `<small>${t3('あと', 'days left', '남은 날')}</small><strong>${left}</strong><em>${dl ? tx(dl) : ''}</em>`
     const cal = $('#cal'), old = cal.querySelector('.cpage:not(.fly)')
     if (old && fly) { old.classList.add('fly'); setTimeout(() => old.remove(), 600 * Math.max(FAST, 0.05) + 50); cal.insertBefore(el, old) }
     else { cal.innerHTML = ''; cal.appendChild(el) }
@@ -94,7 +100,7 @@
   // 最初の説明4つ。2026-11-11 本人「最初の解説の文字が出てる時間が長すぎる」: 前は1つずつ「物を押すまで」出っぱなしで、4回押すまで消えなかった。
   // いまは読める長さ（1文字0.11秒＋0.9秒、1.8〜2.8秒）で自動で次へ進み、押せばすぐ次。window.__tipLog に出ていた時間を残す
   let tutTimer = 0, tutAt = 0
-  const tipMs = t => Math.min(2800, Math.max(1800, 900 + (lang === 'ja' ? [...t].length * 110 : t.length * 45)))
+  const tipMs = t => Math.min(2800, Math.max(1800, 900 + (lang === 'en' ? t.length * 45 : [...t].length * 110)))
   function tutNext() { clearTimeout(tutTimer); if (tutStep >= 4) return; if (tutAt) (window.__tipLog = window.__tipLog || []).push(Math.round(performance.now() - tutAt)); tutAt = 0; tutStep++; if (tutStep >= 4) store.set('jm_tut', '1') }
   function tut() {
     const u = U(), h = $('#hand'), tip = $('#tip')
@@ -113,7 +119,7 @@
     const seed = seedNext ?? (Date.now() % 1e9); seedNext = null
     rvRun++; RV = null; drum(false)
     S = Sim.create(D, seed); busy = false; tutStep = 0; tutAt = 0; curMe = null; $('#meNote').classList.remove('in')
-    show('vPlay'); render(); say(lang === 'ja' ? '今日から本気出す' : 'Today I start for real')
+    show('vPlay'); render(); say(t3('今日から本気出す', 'Today I start for real', '오늘부터 진심으로 한다'))
     $('#mirror').classList.remove('glow'); requestAnimationFrame(tut)
     window.TM && TM.start()
   }
@@ -132,7 +138,7 @@
     else if (m.includes('bang')) { line = u.bang; cls = 'bad' }
     else if (m.includes('weird')) { line = u.weird; cls = 'bad' }
     else if (m.includes('nap')) { line = u.nap; cls = 'bad' }
-    else if (m.includes('shaky')) line = lang === 'ja' ? '腕がプルプルしてきた' : 'My arms are shaking'
+    else if (m.includes('shaky')) line = t3('腕がプルプルしてきた', 'My arms are shaking', '팔이 후들거리기 시작했다')
     if (o.ev && !D.EVENTS[o.ev].c) { line = tx(D.EVENTS[o.ev]); cls = 'ev'; Sfx('ev') }
     say(line, cls)
     if (tutStep < 4) { tutNext(); tut() }
@@ -249,7 +255,7 @@
     await pwait(900); if (run !== rvRun) return
     Sfx(p.tier >= 4 ? 'win' : p.tier >= 2 ? 'mid' : 'lose'); Sfx('stamp')
     const tag = $('#nameTag'), sayEl = $('#say')
-    tag.innerHTML = `${tx(p.name)}<small>${tx(p.tag)}${RV.isNew ? (lang === 'ja' ? '・はじめて' : ' / NEW') : ''}</small>`; tag.classList.add('in')
+    tag.innerHTML = `${tx(p.name)}<small>${tx(p.tag)}${RV.isNew ? t3('・はじめて', ' / NEW', '・처음') : ''}</small>`; tag.classList.add('in')
     await pwait(700); if (run !== rvRun) return
     sayEl.textContent = tx(p.say); sayEl.classList.add('in')
     await pwait(900); if (run !== rvRun) return
@@ -306,9 +312,9 @@
     const c = $('#card'), x = c.getContext('2d'), W = 1080, H = 1350
     x.fillStyle = '#fbf6ea'; x.fillRect(0, 0, W, H)
     x.strokeStyle = '#b8955a'; x.lineWidth = 4; x.strokeRect(34, 34, W - 68, H - 68); x.lineWidth = 1.5; x.strokeRect(48, 48, W - 96, H - 96)
-    const POP = '"RocknRoll One", sans-serif', HAND = '"Yusei Magic", sans-serif'
+    const POP = '"RocknRoll One", "Gothic A1", "Apple SD Gothic Neo", sans-serif', HAND = '"Yusei Magic", "Gothic A1", "Apple SD Gothic Neo", sans-serif'
     try { await document.fonts.load(`40px ${POP}`); await document.fonts.load(`40px ${HAND}`) } catch (e) {}
-    x.textAlign = 'center'; x.fillStyle = '#b8955a'; x.font = `34px ${HAND}`; x.fillText(lang === 'ja' ? 'Wedding Invitation' : 'You are invited', W / 2, 112)
+    x.textAlign = 'center'; x.fillStyle = '#b8955a'; x.font = `34px ${HAND}`; x.fillText(t3('Wedding Invitation', 'You are invited', 'Wedding Invitation'), W / 2, 112)
     x.fillStyle = '#2a1d14'; x.font = `60px ${POP}`; x.fillText(u.invite, W / 2, 186)
     // 写真
     const img = await loadImg(`img/p_${S.who}.webp?${V}`)
@@ -326,10 +332,10 @@
     const st = [[u.int, S.int], [u.str, S.str], [u.look, S.look]], y0 = py + ph + 206
     st.forEach(([k, v], i) => { const cx = W / 2 + (i - 1) * 250; x.fillStyle = '#7a6550'; x.font = `30px ${HAND}`; x.fillText(k, cx, y0); x.fillStyle = '#2a1d14'; x.font = `56px ${POP}`; x.fillText(v, cx, y0 + 60) })
     // 称号と結末
-    x.fillStyle = '#7a6550'; x.font = `30px ${HAND}`; x.fillText(`${lang === 'ja' ? '称号' : 'Title'}: ${tx(D.TITLES[S.ttl])}`, W / 2, y0 + 122)
+    x.fillStyle = '#7a6550'; x.font = `30px ${HAND}`; x.fillText(`${t3('称号', 'Title', '칭호')}: ${tx(D.TITLES[S.ttl])}`, W / 2, y0 + 122)
     x.fillStyle = '#2a1d14'; x.font = `38px ${HAND}`
     wrapText(x, tx(p.epi), 900).slice(0, 2).forEach((l, i) => x.fillText(l, W / 2, y0 + 184 + i * 48))
-    x.fillStyle = '#b8955a'; x.font = `26px ${HAND}`; x.fillText(lang === 'ja' ? '自分磨き30日' : '30-Day Glow-Up', W / 2, H - 66)
+    x.fillStyle = '#b8955a'; x.font = `26px ${HAND}`; x.fillText(t3('自分磨き30日', '30-Day Glow-Up', '자기 관리 30일'), W / 2, H - 66)
     for (const b of ['#bAgain', '#bPost']) $(b).disabled = false
     aff()
     window.__jmCardDone = true
@@ -355,9 +361,9 @@
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
   function bubbleHTML(m, id, showAv) {
     const [who, k, ja, en] = m, u = U()
-    if (who === 's') return `<div class="sys">${esc(lang === 'ja' ? ja : en)}</div>`
+    if (who === 's') return `<div class="sys">${esc(bt(ja, en))}</div>`
     let body
-    if (k === 't') body = `<div class="bb">${esc(lang === 'ja' ? ja : en)}</div>`
+    if (k === 't') body = `<div class="bb">${esc(bt(ja, en))}</div>`
     else if (k === 'ph') body = `<div class="ph"><img src="img/p_${id}.webp?${V}" alt=""></div>`
     else if (k === 'pic') body = `<div class="pic"><svg viewBox="0 0 100 100">${STAMPS[ja]}</svg></div>`
     else if (k === 'st') body = `<div class="st"><svg viewBox="0 0 100 100">${STAMPS[ja]}</svg></div>`
@@ -432,10 +438,11 @@
 
   function applyLang() {
     const u = U(); document.documentElement.lang = lang
-    document.title = lang === 'ja' ? '自分磨き30日（恋人は磨いた分だけ）' : '30-Day Glow-Up'
-    $('#tTitle').innerHTML = lang === 'ja' ? '自分磨き<b>30</b>日' : '<b>30</b>-Day<br>Glow-Up'
+    document.title = t3('自分磨き30日（恋人は磨いた分だけ）', '30-Day Glow-Up', '자기 관리 30일 (연인은 갈고닦은 만큼)')
+    if (lang === 'ko' && document.fonts && document.fonts.load) ['400 30px "Gothic A1"', '700 30px "Gothic A1"', '900 30px "Gothic A1"'].forEach(f => document.fonts.load(f, '가').catch(() => {}))
+    $('#tTitle').innerHTML = t3('自分磨き<b>30</b>日', '<b>30</b>-Day<br>Glow-Up', '자기 관리<br><b>30</b>일')
     $('#tSub').textContent = u.sub; $('#bStart').textContent = u.start; $('#bHow').setAttribute('aria-label', u.how); $('#bBook').textContent = u.zukan
-    $('#bLang').textContent = lang === 'ja' ? 'EN' : 'JA'
+    $('#bLang').innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" style="width:14px;height:14px;margin-right:3px;fill:none;stroke:currentColor;stroke-width:2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg>' + LANG_LABEL[lang]; document.querySelectorAll('#langMenu [data-l]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.l === lang)))
     $('#bPost').setAttribute('aria-label', u.post); $('#bPost .sr').textContent = u.post; $('#bAgain').textContent = u.again; $('#bBook2').textContent = u.zukan
     $('#loadTxt').textContent = u.load
     $('#howH').textContent = u.how; $('#howClose').textContent = u.back
@@ -465,7 +472,11 @@
   on('#bAff', () => { window.TM && TM.aff && TM.aff() })
   on('#bC0', () => choose(0)); on('#bC1', () => choose(1))
   on('#bNext', () => { Sfx('tap'); result() })
-  on('#bLang', () => { lang = lang === 'ja' ? 'en' : 'ja'; store.set('jm_lang', lang); applyLang() })
+  // 言語: ボタンで3つの一覧を開いて選ぶ。外を押すと閉じ、その1回は下に通さない
+  const langMenu = open => { $('#langMenu').hidden = !open; $('#bLang').setAttribute('aria-expanded', String(open)) }
+  $('#bLang').addEventListener('click', e => { e.stopPropagation(); langMenu($('#langMenu').hidden) })
+  $$('#langMenu [data-l]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); lang = b.dataset.l; store.set('jm_lang', lang); langMenu(false); applyLang() }))
+  document.addEventListener('click', e => { if ($('#langMenu').hidden || e.target.closest('#langMenu,#bLang')) return; langMenu(false); e.preventDefault(); e.stopPropagation() }, true)
   on('#bMute', () => { Snd.init(); Snd.setMute(!Snd.muted); store.set('jm_mute', Snd.muted ? '1' : '0'); muteIcon() })
   on('#bPost', () => {
     window.TM && TM.share('x'); const p = PMAP[S.who]
