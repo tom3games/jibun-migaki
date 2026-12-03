@@ -25,7 +25,7 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;font-f
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 img{-webkit-user-drag:none;user-select:none}
 .view{position:fixed;inset:0;overflow:hidden}
-.room{background:#c9a77a url(img/room.webp?v=1) center/cover no-repeat}
+.room{background:#c9a77a url(img/room.webp?v=12) center/cover no-repeat}
 .wrap{position:relative;height:100%;max-width:480px;margin:0 auto}
 
 /* ロード画面: 鏡をふいて光らせる */
@@ -321,7 +321,7 @@ img{-webkit-user-drag:none;user-select:none}
 <main id="vTitle" class="view room">
   <div class="wrap">
     <div style="position:relative;display:flex;flex-direction:column;align-items:center">
-      <div class="tMirror"><img class="mfr" src="img/o_mirror.webp?v=1" alt=""><div class="glass"><img id="tMe" src="img/me0.webp?v=1" alt=""></div></div>
+      <div class="tMirror"><img class="mfr" src="img/o_mirror.webp?v=12" alt=""><div class="glass"><img id="tMe" src="img/me0.webp?v=12" alt=""></div></div>
       <div class="tNote"><h1 id="tTitle"></h1><p id="tSub"></p></div>
     </div>
     <div class="tBottom"><div class="tGo"><button id="bStart"></button><button id="bHow" class="qBtn" aria-label="遊び方">?</button></div><div class="tLinks"><button id="bBook"></button></div></div>
@@ -334,21 +334,21 @@ img{-webkit-user-drag:none;user-select:none}
       <div id="cal"></div>
       <div id="hpNote"><b id="hpLab"></b><span id="hpNum"></span><div id="hpBar"></div></div>
     </div>
-    <div id="pig"><img src="img/o_pig.webp?v=1" alt=""><span id="money"></span></div>
+    <div id="pig"><img src="img/o_pig.webp?v=12" alt=""><span id="money"></span></div>
     <div id="wall">
-      <button class="obj" id="oShelf" data-a="study"><img id="shelfImg" src="img/shelf0.webp?v=1" alt=""><span class="gtag" id="gInt"></span><span class="lab"></span></button>
-      <div id="mirror"><div class="mf"><img src="img/o_mirror.webp?v=1" alt=""><div class="glass"><img id="meImg" src="img/me0.webp?v=2" alt=""></div></div><span class="gtag" id="gLook"></span><span id="meNote"></span></div>
-      <button class="obj" id="oRack" data-a="gym"><img id="rackImg" src="img/rack0.webp?v=1" alt=""><span class="gtag" id="gStr"></span><span class="lab"></span></button>
+      <button class="obj" id="oShelf" data-a="study"><img id="shelfImg" src="img/shelf0.webp?v=12" alt=""><span class="gtag" id="gInt"></span><span class="lab"></span></button>
+      <div id="mirror"><div class="mf"><img src="img/o_mirror.webp?v=12" alt=""><div class="glass"><img id="meImg" src="img/me0.webp?v=12" alt=""></div></div><span class="gtag" id="gLook"></span><span id="meNote"></span></div>
+      <button class="obj" id="oRack" data-a="gym"><img id="rackImg" src="img/rack0.webp?v=12" alt=""><span class="gtag" id="gStr"></span><span class="lab"></span></button>
     </div>
     <div id="lineBox"><div id="bubble"></div><div id="tip" hidden></div></div>
     <div id="floor">
-      <button class="obj" data-a="skin"><img src="img/o_skin.webp?v=1" alt=""><span class="lab"></span></button>
-      <button class="obj" data-a="salon"><img src="img/o_salon.webp?v=1" alt=""><span class="lab"></span></button>
-      <button class="obj" data-a="clothes"><img src="img/o_clothes.webp?v=1" alt=""><span class="lab"></span></button>
-      <button class="obj" data-a="job"><img src="img/o_apron.webp?v=1" alt=""><span class="lab"></span></button>
-      <button class="obj" data-a="game"><img src="img/o_game.webp?v=1" alt=""><span class="lab"></span></button>
-      <button class="obj" data-a="party"><img src="img/o_phone.webp?v=1" alt=""><span class="lab"></span></button>
-      <button class="obj" id="oBed" data-a="sleep"><img src="img/o_bed.webp?v=1" alt=""><span class="lab"></span></button>
+      <button class="obj" data-a="skin"><img src="img/o_skin.webp?v=12" alt=""><span class="lab"></span></button>
+      <button class="obj" data-a="salon"><img src="img/o_salon.webp?v=12" alt=""><span class="lab"></span></button>
+      <button class="obj" data-a="clothes"><img src="img/o_clothes.webp?v=12" alt=""><span class="lab"></span></button>
+      <button class="obj" data-a="job"><img src="img/o_apron.webp?v=12" alt=""><span class="lab"></span></button>
+      <button class="obj" data-a="game"><img src="img/o_game.webp?v=12" alt=""><span class="lab"></span></button>
+      <button class="obj" data-a="party"><img src="img/o_phone.webp?v=12" alt=""><span class="lab"></span></button>
+      <button class="obj" id="oBed" data-a="sleep"><img src="img/o_bed.webp?v=12" alt=""><span class="lab"></span></button>
     </div>
   </div>
   <div id="hand" hidden><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M14 40c-3-5-7-10-7-13 0-2 2-3 4-1l4 4V8a3 3 0 0 1 6 0v12l2-1a3 3 0 0 1 5 1l1 1a3 3 0 0 1 4 2l1 1a3 3 0 0 1 4 3v6c0 4-2 7-4 9z" fill="#fff" stroke="#2a1d14" stroke-width="2" stroke-linejoin="round"/></svg></div>
@@ -404,15 +404,15 @@ img{-webkit-user-drag:none;user-select:none}
   },15000);
 })();
 </script>
-<script src="tm.js?v=10" data-game="jibun-migaki"></script>
-<script src="sfx.js?v=10"></script>
-<script src="config.js?v=10"></script>
-<script src="data.js?v=10"></script>
-<script src="chats.js?v=10"></script>
-<script src="ko.js?v=10"></script>
-<script src="sim.js?v=10"></script>
-<script src="plans.js?v=10"></script>
-<script src="game.js?v=10"></script>
-<script src="support.js?v=10" data-ja="プロテイン" data-en="a protein shake" data-ko="프로틴 쉐이크"></script>
+<script src="tm.js?v=12" data-game="jibun-migaki"></script>
+<script src="sfx.js?v=12"></script>
+<script src="config.js?v=12"></script>
+<script src="data.js?v=12"></script>
+<script src="chats.js?v=12"></script>
+<script src="ko.js?v=12"></script>
+<script src="sim.js?v=12"></script>
+<script src="plans.js?v=12"></script>
+<script src="game.js?v=12"></script>
+<script src="support.js?v=12" data-ja="プロテイン" data-en="a protein shake" data-ko="프로틴 쉐이크"></script>
 </body>
 </html>

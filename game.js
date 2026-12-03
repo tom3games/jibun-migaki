@@ -305,7 +305,7 @@
 
   // ---- 結果: 招待状
   function loadImg(src) { return new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src }) }
-  function wrapText(x, t, maxW) { const out = []; let cur = ''; for (const ch of (lang === 'ja' ? [...t] : t.split(/(?<= )/))) { if (x.measureText(cur + ch).width > maxW && cur) { out.push(cur); cur = ch.trimStart() } else cur += ch } if (cur) out.push(cur); return out }
+  function wrapText(x, t, maxW) { const out = []; let cur = ''; for (const ch of (lang === 'ja' ? [...t] : t.replace(/ /g, ' \u0000').replace(/\u0000$/, '').split('\u0000'))) { if (x.measureText(cur + ch).width > maxW && cur) { out.push(cur); cur = ch.trimStart() } else cur += ch } if (cur) out.push(cur); return out }
   async function result() {
     show('vEnd'); window.__jmCardDone = false; const u = U(), p = PMAP[S.who]
     for (const b of ['#bAgain', '#bPost']) $(b).disabled = true
